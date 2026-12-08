@@ -1,0 +1,27 @@
+[
+  {
+    "out": "jianxiu/icon-forge.png",
+    "size": 512,
+    "prompt": "Chinese xianxia game UI icon, a flying immortal sword being tempered in purple lightning and golden sparks, sword point up, ornate hilt, painterly guofeng style, single object centered, dark moody background, no text, no letters, no watermark, no frame, no UI chrome"
+  },
+  {
+    "out": "jianxiu/icon-nurture.png",
+    "size": 512,
+    "prompt": "Chinese xianxia game UI icon, a spiritual sword resting in a jade scabbard over a small spirit spring, faint rune cracks on the blade, gentle mist and lotus petals, painterly guofeng style, single object centered, dark moody background, no text, no letters, no watermark, no frame, no UI chrome"
+  },
+  {
+    "out": "jianxiu/icon-core.png",
+    "size": 512,
+    "prompt": "Chinese xianxia game UI icon, a glowing golden core elixir pill, jindan, swirling inner light and a thin halo ring, warm gold and soft purple, painterly guofeng style, single object centered, dark moody background, no text, no letters, no watermark, no frame, no UI chrome"
+  },
+  {
+    "out": "jianxiu/icon-fate.png",
+    "size": 512,
+    "prompt": "Chinese xianxia game UI icon, a natal destiny talisman seal with five-element orbs of metal wood water fire earth arranged in a bagua circle, painterly guofeng style, single emblem centered, dark moody background, no text, no letters, no watermark, no frame, no UI chrome"
+  },
+  {
+    "out": "jianxiu/icon-train.png",
+    "size": 512,
+    "prompt": "Chinese xianxia game UI icon, a circular body-tempering emblem, meditating cultivator's silhouette absorbing purple qi into the dantian, round badge composition, painterly guofeng style, centered, dark moody background, no text, no letters, no watermark, no frame, no UI chrome"
+  }
+]

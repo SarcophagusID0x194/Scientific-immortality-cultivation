@@ -1,0 +1,37 @@
+[
+  {
+    "out": "jianxiu/ink/banner-nurture.png",
+    "size": 1024,
+    "prompt": "a wide horizontal ink-wash landscape banner, distant mountains and mist with pine silhouettes, a faintly suggested ancient Chinese jian sword in the clouds, composition like a handscroll filling the full width, subject across the middle band of the square, generous side margins but the scenery is panoramic and wide, traditional Chinese shuimo ink-wash painting, ink on xuan rice paper, expressive calligraphy-like brush strokes, ink gradation and flying-white, sparse composition, limited color: black ink with only a faint pale wash, no thick oil paint, no impasto, no photorealism, no 3D render, no western illustration, no glossy metal, no text, no letters, no watermark, no frame, no UI chrome, plain light rice-paper background, single panoramic subject, not a close-up of one object"
+  },
+  {
+    "out": "jianxiu/ink/sword-nurture.png",
+    "size": 1024,
+    "prompt": "a single ancient Chinese jian sword lying perfectly horizontal in side view, straight double-edged blade pointing to the right, simple disc guard, wrapped hilt and a short tassel, isolated object centered, large empty paper margin, no stand, no hand, no scabbard, traditional Chinese shuimo ink-wash painting, ink on xuan rice paper, expressive calligraphy-like brush strokes, ink gradation and flying-white, sparse composition, limited color: black ink with only a faint pale wash, no thick oil paint, no impasto, no photorealism, no 3D render, no western illustration, no glossy metal, no text, no letters, no watermark, no frame, no UI chrome, plain light rice-paper background, single subject centered with margin"
+  },
+  {
+    "out": "jianxiu/ink/rack-nurture.png",
+    "size": 1024,
+    "prompt": "a simple low wooden sword rack or sword rest, two short upright posts with a horizontal beam, like a low table stand to hold a blade, empty, no sword on it, isolated object, front view, traditional Chinese shuimo ink-wash painting, ink on xuan rice paper, expressive calligraphy-like brush strokes, ink gradation and flying-white, sparse composition, limited color: black ink with only a faint pale wash, no thick oil paint, no impasto, no photorealism, no 3D render, no western illustration, no glossy metal, no text, no letters, no watermark, no frame, no UI chrome, plain light rice-paper background, single subject centered with margin"
+  },
+  {
+    "out": "jianxiu/ink/icon-power.png",
+    "size": 512,
+    "prompt": "a flat ink emblem of sword force, a vertical ancient Chinese jian with a burst of qi strokes around the blade, circular icon composition, simple and graphic, traditional Chinese shuimo ink-wash painting, ink on xuan rice paper, expressive calligraphy-like brush strokes, ink gradation and flying-white, sparse composition, limited color: black ink with only a faint pale wash, no thick oil paint, no impasto, no photorealism, no 3D render, no western illustration, no glossy metal, no text, no letters, no watermark, no frame, no UI chrome, plain light rice-paper background, single subject centered with margin"
+  },
+  {
+    "out": "jianxiu/ink/icon-range.png",
+    "size": 512,
+    "prompt": "a flat ink emblem of sword reach, a small ancient Chinese jian in the center of two or three concentric ink rings, like the range of a flying sword, circular icon composition, simple and graphic, traditional Chinese shuimo ink-wash painting, ink on xuan rice paper, expressive calligraphy-like brush strokes, ink gradation and flying-white, sparse composition, limited color: black ink with only a faint pale wash, no thick oil paint, no impasto, no photorealism, no 3D render, no western illustration, no glossy metal, no text, no letters, no watermark, no frame, no UI chrome, plain light rice-paper background, single subject centered with margin"
+  },
+  {
+    "out": "jianxiu/ink/icon-press.png",
+    "size": 512,
+    "prompt": "a flat ink emblem of piercing pressure, an ancient Chinese jian pointing downward through two or three stacked stone slabs, circular icon composition, simple and graphic, traditional Chinese shuimo ink-wash painting, ink on xuan rice paper, expressive calligraphy-like brush strokes, ink gradation and flying-white, sparse composition, limited color: black ink with only a faint pale wash, no thick oil paint, no impasto, no photorealism, no 3D render, no western illustration, no glossy metal, no text, no letters, no watermark, no frame, no UI chrome, plain light rice-paper background, single subject centered with margin"
+  },
+  {
+    "out": "jianxiu/ink/icon-gold.png",
+    "size": 512,
+    "prompt": "a flat ink drawing of one ancient Chinese round coin with a square hole in the center, kaiyuan tongbao style copper coin, no modern dollar sign, circular icon composition, simple and graphic, traditional Chinese shuimo ink-wash painting, ink on xuan rice paper, expressive calligraphy-like brush strokes, ink gradation and flying-white, sparse composition, limited color: black ink with only a faint pale wash, no thick oil paint, no impasto, no photorealism, no 3D render, no western illustration, no glossy metal, no text, no letters, no watermark, no frame, no UI chrome, plain light rice-paper background, single subject centered with margin"
+  }
+]

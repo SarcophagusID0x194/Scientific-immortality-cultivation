@@ -1,0 +1,12 @@
+[
+  {
+    "out": "jianxiu/ink/pill.png",
+    "size": 512,
+    "prompt": "a single perfectly round cyan-teal sword pellet, jianwan, a compact spherical bead of condensed sword qi, circular like a pill or marble, cyan and teal ink with darker ink outline and a soft inner highlight, not a sword, not a blade, not elongated, no hilt, no sharp point, traditional Chinese shuimo ink-wash painting, ink on xuan rice paper, expressive brush strokes, ink gradation, sparse composition, no thick oil paint, no photorealism, no 3D render, no western illustration, single subject centered with margin, plain light rice-paper background, no text, no letters, no watermark, no frame, no UI chrome"
+  },
+  {
+    "out": "jianxiu/ink/spark-cyan.png",
+    "size": 512,
+    "prompt": "a small burst of cyan-teal sword qi, round ink splash with short electric whiskers, circular spark not a long sword, cyan and teal ink wash, traditional Chinese shuimo ink-wash painting, ink on xuan rice paper, expressive brush strokes, ink gradation, sparse composition, no thick oil paint, no photorealism, no 3D render, no western illustration, single subject centered with margin, plain light rice-paper background, no text, no letters, no watermark, no frame, no UI chrome"
+  }
+]

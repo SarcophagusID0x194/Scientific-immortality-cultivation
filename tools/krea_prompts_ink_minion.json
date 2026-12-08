@@ -1,0 +1,27 @@
+[
+  {
+    "out": "jianxiu/ink/icon-dharma.png",
+    "size": 512,
+    "prompt": "a dharma apparition talisman emblem, a faintly glowing ink-wash spirit figure standing inside a circular halo, like a legal-form 法相 phantom, traditional Chinese shuimo ink-wash painting, ink on xuan rice paper, expressive calligraphy-like brush strokes, ink gradation and flying-white, sparse composition, limited color: black ink with only a faint pale wash, no thick oil paint, no impasto, no photorealism, no 3D render, no western illustration, no glossy metal, single subject centered with margin, plain light rice-paper background, no text, no letters, no watermark, no frame, no UI chrome"
+  },
+  {
+    "out": "jianxiu/ink/minion-crane.png",
+    "size": 512,
+    "prompt": "a small flying crane in mid-air swooping downward, Chinese ink-wash vignette, wings spread, traditional Chinese shuimo ink-wash painting, ink on xuan rice paper, expressive calligraphy-like brush strokes, ink gradation and flying-white, sparse composition, limited color: black ink with only a faint pale wash, no thick oil paint, no impasto, no photorealism, no 3D render, no western illustration, no glossy metal, single subject centered with margin, plain light rice-paper background, no text, no letters, no watermark, no frame, no UI chrome"
+  },
+  {
+    "out": "jianxiu/ink/minion-fox.png",
+    "size": 512,
+    "prompt": "a small fox spirit leaping, fluffy tail in ink wash, Chinese ink-wash vignette, traditional Chinese shuimo ink-wash painting, ink on xuan rice paper, expressive calligraphy-like brush strokes, ink gradation and flying-white, sparse composition, limited color: black ink with only a faint pale wash, no thick oil paint, no impasto, no photorealism, no 3D render, no western illustration, no glossy metal, single subject centered with margin, plain light rice-paper background, no text, no letters, no watermark, no frame, no UI chrome"
+  },
+  {
+    "out": "jianxiu/ink/minion-carp.png",
+    "size": 512,
+    "prompt": "a small carp leaping downward through air, arched body and ink-splash droplets, Chinese ink-wash vignette, traditional Chinese shuimo ink-wash painting, ink on xuan rice paper, expressive calligraphy-like brush strokes, ink gradation and flying-white, sparse composition, limited color: black ink with only a faint pale wash, no thick oil paint, no impasto, no photorealism, no 3D render, no western illustration, no glossy metal, single subject centered with margin, plain light rice-paper background, no text, no letters, no watermark, no frame, no UI chrome"
+  },
+  {
+    "out": "jianxiu/ink/minion-moth.png",
+    "size": 512,
+    "prompt": "a small spirit moth with open wings, delicate antennae, Chinese ink-wash vignette, traditional Chinese shuimo ink-wash painting, ink on xuan rice paper, expressive calligraphy-like brush strokes, ink gradation and flying-white, sparse composition, limited color: black ink with only a faint pale wash, no thick oil paint, no impasto, no photorealism, no 3D render, no western illustration, no glossy metal, single subject centered with margin, plain light rice-paper background, no text, no letters, no watermark, no frame, no UI chrome"
+  }
+]
