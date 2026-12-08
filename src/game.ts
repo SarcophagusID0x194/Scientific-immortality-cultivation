@@ -444,9 +444,32 @@ export const NURTURE_COST_TEXT_DX = 3;
 export const NURTURE_COST = [100, 150, 200] as const;
 export const NURTURE_COST_SIZE = 9;
 export const NURTURE_UP_SIZE = 12;
-export const NURTURE_GOLD_X = 44;
+/** 顶部双货币条：两枚「图标+名称+数量」收成一组，深色底条收拢包住这组，整条水平居中于 CFG.w/2；右侧离 × 关闭钮留空。 */
+export const CURRENCY_BAR_W = 212;
+export const CURRENCY_BAR_LEFT = CFG.w / 2 - CURRENCY_BAR_W / 2;
+export const CURRENCY_BAR_RIGHT = CFG.w / 2 + CURRENCY_BAR_W / 2;
+export const CURRENCY_BAR_H = 26;
+export const CURRENCY_ICON = 18;
+/** 组内相对间距沿用参考形态：图标→名称 +14，图标→数量 +42；两枚之间图标间距 96。整组按当前显示的单位数 0 左右对称居中。 */
+export const CURRENCY_COPPER_ICON_X = 92;
+export const CURRENCY_COPPER_LABEL_X = CURRENCY_COPPER_ICON_X + 14;
+export const CURRENCY_COPPER_VALUE_X = CURRENCY_COPPER_ICON_X + 42;
+export const CURRENCY_SPIRIT_ICON_X = CURRENCY_COPPER_ICON_X + 96;
+export const CURRENCY_SPIRIT_LABEL_X = CURRENCY_SPIRIT_ICON_X + 14;
+export const CURRENCY_SPIRIT_VALUE_X = CURRENCY_SPIRIT_ICON_X + 42;
+export const CURRENCY_LABEL_SIZE = 12;
+export const CURRENCY_VALUE_SIZE = 12;
+/** 养剑 / 金丹本命面板标题：放在货币条下方、banner（高 84）下半部，不与货币条重叠。 */
+export const NURTURE_TITLE_Y = 58;
+export const NURTURE_GOLD_X = CURRENCY_COPPER_VALUE_X;
 export const NURTURE_GOLD_Y = 24;
-export const NURTURE_GOLD_FAKE = 1280;
+/** @deprecated 假金币已废弃；顶部改显示真实铜钱/灵石。保留导出以免旧测试硬引用崩掉。 */
+export const NURTURE_GOLD_FAKE = 0;
+export const NURTURE_SPIRIT_X = CURRENCY_SPIRIT_VALUE_X;
+export const CURRENCY_SPIRIT_FROM_LV = 100;
+export const FOE_COPPER = 2;
+export const BOSS_COPPER = 50;
+export const BOSS_SPIRIT = 1;
 export const WASH_STAT_Y = 266;
 export const WASH_CELL = 20;
 export const WASH_GRID_Y0 = 278;
@@ -558,6 +581,53 @@ interface Store {
 
 function storage(): Store | undefined {
   return (globalThis as { localStorage?: Store }).localStorage;
+}
+
+
+export type CurrencyKind = 'copper' | 'spirit';
+
+export function copperOf(world: World): number {
+  return Math.max(0, Math.floor(num(world.vars.copper)));
+}
+
+export function spiritOf(world: World): number {
+  return Math.max(0, Math.floor(num(world.vars.spiritStone)));
+}
+
+export function addCopper(world: World, n: number): void {
+  const add = Math.max(0, Math.floor(n));
+  if (add <= 0) return;
+  world.vars.copper = copperOf(world) + add;
+}
+
+export function addSpirit(world: World, n: number): void {
+  const add = Math.max(0, Math.floor(n));
+  if (add <= 0) return;
+  world.vars.spiritStone = spiritOf(world) + add;
+}
+
+export function currencyKindForLv(lv: number): CurrencyKind {
+  return Math.floor(lv) >= CURRENCY_SPIRIT_FROM_LV ? 'spirit' : 'copper';
+}
+
+/** 按单项当前等级扣款：lv<100 铜钱，否则灵石。不足则 false，余额不变。 */
+export function trySpend(world: World, lv: number, cost: number): boolean {
+  const amount = Math.max(0, Math.floor(cost));
+  if (amount <= 0) return true;
+  if (currencyKindForLv(lv) === 'spirit') {
+    if (spiritOf(world) < amount) return false;
+    world.vars.spiritStone = spiritOf(world) - amount;
+    return true;
+  }
+  if (copperOf(world) < amount) return false;
+  world.vars.copper = copperOf(world) - amount;
+  return true;
+}
+
+function nurtureStatLv(world: World, i: number): number {
+  if (i === 0) return Math.max(0, Math.floor((num(world.vars.pwMax, CFG.power0) - CFG.power0) / 10));
+  if (i === 1) return Math.max(0, Math.floor(num(world.vars.range, CFG.range0) - CFG.range0));
+  return Math.max(0, Math.floor(num(world.vars.press, 1) - 1));
 }
 
 const CRACK_SPAN = 0.28;
@@ -795,11 +865,14 @@ function finishTrib(world: World): void {
   setCaptured(world, cap);
   setDharmaLv(world, lv);
   if (pickedOf(world) < 0) world.vars.picked = st;
+  addCopper(world, BOSS_COPPER);
+  addSpirit(world, BOSS_SPIRIT);
   world.vars.trib = 0;
   world.vars.tribDone = tribDoneOf(world) + 1;
   world.vars.panel = '';
   clearIntent(world);
   nextStage(world);
+  persist(world);
 }
 
 function tribClick(world: World, x: number, y: number): boolean {
@@ -855,6 +928,7 @@ function strikeFoe(world: World, id: number): void {
     world.vars.hit = 0;
     return;
   }
+  addCopper(world, FOE_COPPER);
   const p = world.entities.get(id, 'pos');
   const f = world.entities.get(id, 'foe');
   if (p) glowAt(world, num(p.x), num(p.y));
@@ -959,6 +1033,8 @@ function persist(world: World): void {
     capturedBits: Math.floor(num(world.vars.capturedBits)),
     picked: pickedOf(world),
     dharmaLv: dharmaLvList(world),
+    copper: copperOf(world),
+    spiritStone: spiritOf(world),
   }));
 }
 
@@ -1004,6 +1080,8 @@ function restore(world: World): void {
   world.vars.cult = 0;
   world.vars.coreR = 0;
   world.vars.coreE = 0;
+  world.vars.copper = 0;
+  world.vars.spiritStone = 0;
   world.vars.coreT = CFG.coreEvery;
   world.vars.pulse = 0;
   world.vars.pulseR = 0;
@@ -1064,6 +1142,8 @@ function restore(world: World): void {
     world.vars.cult = num(o.cult);
     world.vars.coreR = num(o.coreR);
     world.vars.coreE = num(o.coreE);
+    world.vars.copper = Math.max(0, Math.floor(num(o.copper)));
+    world.vars.spiritStone = Math.max(0, Math.floor(num(o.spiritStone)));
     world.vars.tribDone = Math.max(0, Math.floor(num(o.tribDone)));
     world.vars.capturedBits = Math.max(0, Math.floor(num(o.capturedBits)));
     world.vars.picked = Math.floor(num(o.picked, -1));
@@ -1287,6 +1367,9 @@ function talentClick(world: World, x: number, y: number): void {
 }
 
 function buy(world: World, i: number): void {
+  const lv = nurtureStatLv(world, i);
+  const cost = NURTURE_COST[i] ?? 100;
+  if (!trySpend(world, lv, cost)) return;
   if (i === 0) {
     world.vars.pwMax = num(world.vars.pwMax, CFG.power0) + 10;
     world.vars.pw = num(world.vars.pw) + 10;
@@ -2111,17 +2194,43 @@ function talismanPage(): DrawItem[] {
   ];
 }
 
-function nurtureChrome(): DrawItem[] {
+
+/** 顶部数量：千分位分隔（参考图 1,280）。 */
+function fmtCurrency(n: number): string {
+  return Math.floor(Math.max(0, n)).toLocaleString('en-US');
+}
+
+function currencyHud(world: World): DrawItem[] {
+  const copper = copperOf(world);
+  const spirit = spiritOf(world);
+  const y = NURTURE_GOLD_Y;
+  const barX = (CURRENCY_BAR_LEFT + CURRENCY_BAR_RIGHT) / 2;
+  const barW = CURRENCY_BAR_RIGHT - CURRENCY_BAR_LEFT;
+  const icon = CURRENCY_ICON;
+  return [
+    { id: 0, kind: 'rect', layer: 33, x: barX, y, w: barW, h: CURRENCY_BAR_H, fill: '#080808', stroke: '#5a5a5a', r: 6, alpha: 0.92 },
+    // 左：铜钱
+    { id: 0, kind: 'circle', layer: 34, x: CURRENCY_COPPER_ICON_X, y, r: icon / 2, fill: INK_PLAQUE },
+    { id: 0, kind: 'sprite', layer: 35, x: CURRENCY_COPPER_ICON_X, y, w: icon - 2, h: icon - 2, asset: 'icon-gold' },
+    { id: 0, kind: 'text', layer: 35, x: CURRENCY_COPPER_LABEL_X, y, text: '铜钱', size: CURRENCY_LABEL_SIZE, align: 'left', fill: INK_MUTED },
+    { id: 0, kind: 'text', layer: 35, x: CURRENCY_COPPER_VALUE_X, y, text: fmtCurrency(copper), size: CURRENCY_VALUE_SIZE, align: 'left', fill: INK_TEXT },
+    // 右：灵石（小「灵」牌）
+    { id: 0, kind: 'rect', layer: 34, x: CURRENCY_SPIRIT_ICON_X, y, w: icon - 4, h: icon, fill: INK_PLAQUE, r: 2 },
+    { id: 0, kind: 'text', layer: 35, x: CURRENCY_SPIRIT_ICON_X, y, text: '灵', size: 11, fill: '#1a1a1a' },
+    { id: 0, kind: 'text', layer: 35, x: CURRENCY_SPIRIT_LABEL_X, y, text: '灵石', size: CURRENCY_LABEL_SIZE, align: 'left', fill: INK_MUTED },
+    { id: 0, kind: 'text', layer: 35, x: CURRENCY_SPIRIT_VALUE_X, y, text: fmtCurrency(spirit), size: CURRENCY_VALUE_SIZE, align: 'left', fill: INK_TEXT },
+  ];
+}
+
+
+function nurtureChrome(world: World): DrawItem[] {
   return [
     { id: 0, kind: 'rect', layer: 30, x: CFG.w / 2, y: CFG.h / 2, w: CFG.w, h: CFG.h, fill: INK_BG },
     { id: 0, kind: 'rect', layer: 30, x: CFG.w / 2, y: CFG.h / 2, w: CFG.w - 4, h: CFG.h - 4, stroke: INK_STROKE },
     { id: 0, kind: 'sprite', layer: 31, x: CFG.w / 2, y: NURTURE_BANNER_CY, w: CFG.w, h: NURTURE_BANNER_H, asset: 'banner-nurture', alpha: 0.92 },
     { id: 0, kind: 'rect', layer: 31, x: CFG.w / 2, y: 18, w: CFG.w, h: 36, fill: '#000000', alpha: 0.35 },
-    { id: 0, kind: 'text', layer: 32, x: CFG.w / 2, y: TITLE_Y, text: '养剑', size: TITLE_SIZE, fill: INK_TEXT },
-    { id: 0, kind: 'rect', layer: 34, x: NURTURE_GOLD_X, y: NURTURE_GOLD_Y, w: 58, h: 20, fill: INK_BTN, stroke: INK_BTN_LINE, r: 8 },
-    { id: 0, kind: 'rect', layer: 34, x: NURTURE_GOLD_X - 16, y: NURTURE_GOLD_Y, w: 14, h: 14, fill: INK_PLAQUE, r: 3 },
-    { id: 0, kind: 'sprite', layer: 35, x: NURTURE_GOLD_X - 16, y: NURTURE_GOLD_Y, w: 12, h: 12, asset: 'icon-gold' },
-    { id: 0, kind: 'text', layer: 35, x: NURTURE_GOLD_X - 6, y: NURTURE_GOLD_Y, text: String(NURTURE_GOLD_FAKE), size: 12, align: 'left', fill: INK_TEXT },
+    { id: 0, kind: 'text', layer: 32, x: CFG.w / 2, y: NURTURE_TITLE_Y, text: '养剑', size: TITLE_SIZE, fill: INK_TEXT },
+    ...currencyHud(world),
     { id: 0, kind: 'rect', layer: 34, x: CLOSE_X, y: CLOSE_Y, w: 26, h: 26, fill: INK_BTN, stroke: INK_BTN_LINE, r: 6 },
     { id: 0, kind: 'text', layer: 35, x: CLOSE_X, y: CLOSE_Y, text: '×', size: 18, fill: INK_TEXT },
   ];
@@ -2186,18 +2295,33 @@ function lvLabel(lv: number, fromOne = false): string {
   return `Lv.${n < 10 ? '0' : ''}${n}`;
 }
 
-function upgradeBuyBtn(y: number, cost: number): DrawItem[] {
+function upgradeBuyBtn(world: World, y: number, cost: number, lv: number): DrawItem[] {
   const upY = y + NURTURE_UP_DY;
   const costY = y + NURTURE_COST_DY;
   const iconX = NURTURE_BTN_X + NURTURE_COST_ICON_DX;
   const textX = NURTURE_BTN_X + NURTURE_COST_TEXT_DX;
-  return [
-    { id: 0, kind: 'rect', layer: 32, x: NURTURE_BTN_X, y, w: NURTURE_BTN_W, h: NURTURE_BTN_H, fill: INK_BTN, stroke: INK_BTN_LINE, r: 5 },
-    { id: 0, kind: 'text', layer: 33, x: NURTURE_BTN_X, y: upY, text: '升级', size: NURTURE_UP_SIZE, fill: INK_TEXT },
-    { id: 0, kind: 'rect', layer: 33, x: iconX, y: costY, w: 9, h: 9, fill: INK_PLAQUE, r: 2 },
-    { id: 0, kind: 'sprite', layer: 34, x: iconX, y: costY, w: 8, h: 8, asset: 'icon-gold' },
-    { id: 0, kind: 'text', layer: 34, x: textX, y: costY, text: String(cost), size: NURTURE_COST_SIZE, align: 'left', fill: INK_TEXT },
+  const kind = currencyKindForLv(lv);
+  const can = kind === 'spirit' ? spiritOf(world) >= cost : copperOf(world) >= cost;
+  const btnFill = can ? INK_BTN : '#080808';
+  const btnStroke = can ? INK_BTN_LINE : INK_MUTED;
+  const labelFill = can ? INK_TEXT : INK_MUTED;
+  const items: DrawItem[] = [
+    { id: 0, kind: 'rect', layer: 32, x: NURTURE_BTN_X, y, w: NURTURE_BTN_W, h: NURTURE_BTN_H, fill: btnFill, stroke: btnStroke, r: 5 },
+    { id: 0, kind: 'text', layer: 33, x: NURTURE_BTN_X, y: upY, text: '升级', size: NURTURE_UP_SIZE, fill: labelFill },
   ];
+  if (kind === 'spirit') {
+    items.push(
+      { id: 0, kind: 'rect', layer: 33, x: iconX, y: costY, w: 9, h: 9, fill: INK_PLAQUE, r: 2 },
+      { id: 0, kind: 'text', layer: 34, x: iconX, y: costY, text: '灵', size: 8, fill: INK_TEXT },
+    );
+  } else {
+    items.push(
+      { id: 0, kind: 'rect', layer: 33, x: iconX, y: costY, w: 9, h: 9, fill: INK_PLAQUE, r: 2 },
+      { id: 0, kind: 'sprite', layer: 34, x: iconX, y: costY, w: 8, h: 8, asset: 'icon-gold' },
+    );
+  }
+  items.push({ id: 0, kind: 'text', layer: 34, x: textX, y: costY, text: String(cost), size: NURTURE_COST_SIZE, align: 'left', fill: labelFill });
+  return items;
 }
 
 function nurtureUpgradeCol(world: World): DrawItem[] {
@@ -2220,7 +2344,7 @@ function nurtureUpgradeCol(world: World): DrawItem[] {
       { id: 0, kind: 'text', layer: 33, x: 44, y: y - 8, text: row.name, size: 13, align: 'left', fill: INK_TEXT },
       { id: 0, kind: 'text', layer: 33, x: 80, y: y - 8, text: lvLabel(row.lv), size: 11, align: 'left', fill: INK_MUTED },
       { id: 0, kind: 'text', layer: 33, x: 44, y: y + 9, text: row.desc, size: DESC_SIZE, align: 'left', fill: INK_HINT },
-      ...upgradeBuyBtn(y, NURTURE_COST[i]),
+      ...upgradeBuyBtn(world, y, NURTURE_COST[i], row.lv),
     );
   }
   return items;
@@ -2281,7 +2405,7 @@ function nurtureWashCol(world: World): DrawItem[] {
 function nurturePage(world: World): DrawItem[] {
   const tab = nurtureTabOf(world);
   const items: DrawItem[] = [
-    ...nurtureChrome(),
+    ...nurtureChrome(world),
     ...nurtureSwordStage(world),
     ...nurtureStatRow(world),
     ...nurtureTabs(tab),
@@ -2355,8 +2479,13 @@ function danClick(world: World, x: number, y: number): void {
     return;
   }
   if (danTabOf(world) === 'upgrade') {
-    if (nurtureBtnHit(x, y, NURTURE_ROW_Y[0])) world.vars.coreR = num(world.vars.coreR) + 1;
-    else if (nurtureBtnHit(x, y, NURTURE_ROW_Y[1])) world.vars.coreE = num(world.vars.coreE) + 1;
+    if (nurtureBtnHit(x, y, NURTURE_ROW_Y[0])) {
+      const lv = Math.max(0, Math.floor(num(world.vars.coreR)));
+      if (trySpend(world, lv, DAN_COST[0])) world.vars.coreR = lv + 1;
+    } else if (nurtureBtnHit(x, y, NURTURE_ROW_Y[1])) {
+      const lv = Math.max(0, Math.floor(num(world.vars.coreE)));
+      if (trySpend(world, lv, DAN_COST[1])) world.vars.coreE = lv + 1;
+    }
     persist(world);
     return;
   }
@@ -2375,17 +2504,14 @@ function danClick(world: World, x: number, y: number): void {
   }
 }
 
-function danChrome(): DrawItem[] {
+function danChrome(world: World): DrawItem[] {
   return [
     { id: 0, kind: 'rect', layer: 30, x: CFG.w / 2, y: CFG.h / 2, w: CFG.w, h: CFG.h, fill: INK_BG },
     { id: 0, kind: 'rect', layer: 30, x: CFG.w / 2, y: CFG.h / 2, w: CFG.w - 4, h: CFG.h - 4, stroke: INK_STROKE },
     { id: 0, kind: 'rect', layer: 31, x: CFG.w / 2, y: NURTURE_BANNER_CY, w: CFG.w, h: NURTURE_BANNER_H, fill: '#101010' },
     { id: 0, kind: 'rect', layer: 31, x: CFG.w / 2, y: 18, w: CFG.w, h: 36, fill: '#000000', alpha: 0.35 },
-    { id: 0, kind: 'text', layer: 32, x: CFG.w / 2, y: TITLE_Y, text: TAB_FATE_NAME, size: TITLE_SIZE, fill: INK_TEXT },
-    { id: 0, kind: 'rect', layer: 34, x: NURTURE_GOLD_X, y: NURTURE_GOLD_Y, w: 58, h: 20, fill: INK_BTN, stroke: INK_BTN_LINE, r: 8 },
-    { id: 0, kind: 'rect', layer: 34, x: NURTURE_GOLD_X - 16, y: NURTURE_GOLD_Y, w: 14, h: 14, fill: INK_PLAQUE, r: 3 },
-    { id: 0, kind: 'sprite', layer: 35, x: NURTURE_GOLD_X - 16, y: NURTURE_GOLD_Y, w: 12, h: 12, asset: 'icon-gold' },
-    { id: 0, kind: 'text', layer: 35, x: NURTURE_GOLD_X - 6, y: NURTURE_GOLD_Y, text: String(NURTURE_GOLD_FAKE), size: 12, align: 'left', fill: INK_TEXT },
+    { id: 0, kind: 'text', layer: 32, x: CFG.w / 2, y: NURTURE_TITLE_Y, text: TAB_FATE_NAME, size: TITLE_SIZE, fill: INK_TEXT },
+    ...currencyHud(world),
     { id: 0, kind: 'rect', layer: 34, x: CLOSE_X, y: CLOSE_Y, w: 26, h: 26, fill: INK_BTN, stroke: INK_BTN_LINE, r: 6 },
     { id: 0, kind: 'text', layer: 35, x: CLOSE_X, y: CLOSE_Y, text: '×', size: 18, fill: INK_TEXT },
   ];
@@ -2453,7 +2579,8 @@ function danUpgradeCol(world: World): DrawItem[] {
       { id: 0, kind: 'text', layer: 33, x: 44, y: y + 9, text: row.desc, size: DESC_SIZE, align: 'left', fill: INK_HINT },
     );
     if (row.lv) items.push({ id: 0, kind: 'text', layer: 33, x: 44 + row.name.length * 16 + 8, y: y - 8, text: row.lv, size: 11, align: 'left', fill: INK_MUTED });
-    items.push(...upgradeBuyBtn(y, row.cost));
+    const lvNum = i === 0 ? lvR : lvE;
+    items.push(...upgradeBuyBtn(world, y, row.cost, lvNum));
   }
   return items;
 }
@@ -2484,7 +2611,7 @@ function danFateCol(world: World): DrawItem[] {
 function danPage(world: World): DrawItem[] {
   const tab = danTabOf(world);
   const items: DrawItem[] = [
-    ...danChrome(),
+    ...danChrome(world),
     ...danStage(world),
     ...danStatRow(world),
     ...danTabs(tab),

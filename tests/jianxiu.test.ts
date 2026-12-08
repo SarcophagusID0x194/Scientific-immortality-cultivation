@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CFG, createGame, scene, charMulOf, enemyMulOf, rangeOf, CHAR_SHRINK_SPAN, CHAR_GROW_SPAN, DHARMA_W0, DHARMA_H0, DHARMA_FADE_IN, DHARMA_FADE_OUT, DHARMA_ALPHA, DHARMA_FADE_SCALE0, dharmaMulOf, dharmaLvOf, NURTURE_BTN_X, NURTURE_BTN_W, NURTURE_BTN_H, NURTURE_ROW_Y, NURTURE_GOLD_FAKE, NURTURE_GOLD_X, NURTURE_GOLD_Y, NURTURE_MOD_BOTTOM, NURTURE_PILL_X, NURTURE_SWORD_H, NURTURE_SWORD_CY, NURTURE_STAT_Y, NURTURE_STAT_XS, NURTURE_TAB_Y, NURTURE_TAB_W, NURTURE_TAB_LEFT_X, NURTURE_TAB_RIGHT_X, NURTURE_COST, NURTURE_COST_ICON_DX, NURTURE_COST_TEXT_DX, NURTURE_COST_SIZE, NURTURE_UP_SIZE, NURTURE_UP_DY, NURTURE_COST_DY, WASH_BTN_Y, WASH_BTN_W, WASH_BTN_GAP, WASH_CELL, WASH_LABEL_Y, DAN_AFF_Y0, DAN_AFF_STEP, DAN_AFF_PLUS_X, DAN_COST, DAN_STAT_Y, DAN_CULT_ICON_X, DAN_CULT_LABEL_X, DAN_CULT_VALUE_X, TAB_XS, TAB_FATE_NAME, TAB_CORE_PLACEHOLDER_ALPHA, INK_TEXT, INK_MUTED, INK_BTN, COLORS } from '../src/game.ts';
+import { CFG, createGame, scene, charMulOf, enemyMulOf, rangeOf, CHAR_SHRINK_SPAN, CHAR_GROW_SPAN, DHARMA_W0, DHARMA_H0, DHARMA_FADE_IN, DHARMA_FADE_OUT, DHARMA_ALPHA, DHARMA_FADE_SCALE0, dharmaMulOf, dharmaLvOf, NURTURE_BTN_X, NURTURE_BTN_W, NURTURE_BTN_H, NURTURE_ROW_Y, NURTURE_GOLD_FAKE, NURTURE_GOLD_X, NURTURE_GOLD_Y, NURTURE_SPIRIT_X, NURTURE_TITLE_Y, CURRENCY_COPPER_VALUE_X, CURRENCY_SPIRIT_VALUE_X, CURRENCY_BAR_RIGHT, CURRENCY_BAR_LEFT, CURRENCY_BAR_W, CURRENCY_BAR_H, CURRENCY_ICON, CURRENCY_COPPER_ICON_X, NURTURE_MOD_BOTTOM, NURTURE_PILL_X, NURTURE_SWORD_H, NURTURE_SWORD_CY, NURTURE_STAT_Y, NURTURE_STAT_XS, NURTURE_TAB_Y, NURTURE_TAB_W, NURTURE_TAB_LEFT_X, NURTURE_TAB_RIGHT_X, NURTURE_COST, NURTURE_COST_ICON_DX, NURTURE_COST_TEXT_DX, NURTURE_COST_SIZE, NURTURE_UP_SIZE, NURTURE_UP_DY, NURTURE_COST_DY, WASH_BTN_Y, WASH_BTN_W, WASH_BTN_GAP, WASH_CELL, WASH_LABEL_Y, DAN_AFF_Y0, DAN_AFF_STEP, DAN_AFF_PLUS_X, DAN_COST, DAN_STAT_Y, DAN_CULT_ICON_X, DAN_CULT_LABEL_X, DAN_CULT_VALUE_X, TAB_XS, TAB_FATE_NAME, TAB_CORE_PLACEHOLDER_ALPHA, INK_TEXT, INK_MUTED, INK_BTN, COLORS, copperOf, spiritOf, trySpend, currencyKindForLv, addCopper, addSpirit, CURRENCY_SPIRIT_FROM_LV, FOE_COPPER, BOSS_COPPER, BOSS_SPIRIT } from '../src/game.ts';
 import { STAGES } from '../src/stages.ts';
 
 function boot() {
@@ -245,6 +245,7 @@ test('被剑丸笼罩的灵气会沿轨迹飞向目标', () => {
 
 test('点升级提高力量、范围和压强', () => {
   const world = boot();
+  world.vars.copper = 1000;
   const pw = Number(world.vars.pw);
   const range = Number(world.vars.range);
   world.step([{ name: 'pointer', data: { x: TAB_XS[0], y: 532, phase: 'down', pick: 0 } }]);
@@ -256,10 +257,12 @@ test('点升级提高力量、范围和压强', () => {
   assert.equal(world.vars.range, range + 1);
   world.step([{ name: 'pointer', data: { x: NURTURE_BTN_X, y: NURTURE_ROW_Y[2], phase: 'down', pick: 0 } }]);
   assert.equal(world.vars.press, 2);
+  assert.equal(copperOf(world), 1000 - NURTURE_COST[0] - NURTURE_COST[1] - NURTURE_COST[2]);
 });
 
 test('金丹面板点升级提高脉动范围和转换', () => {
   const world = boot();
+  world.vars.copper = 1000;
   world.step([{ name: 'pointer', data: { x: TAB_XS[2], y: 532, phase: 'down', pick: 0 } }]);
   assert.equal(world.vars.panel, 'fate');
   assert.equal(world.vars.danTab, 'upgrade');
@@ -270,6 +273,7 @@ test('金丹面板点升级提高脉动范围和转换', () => {
   world.step([{ name: 'pointer', data: { x: NURTURE_BTN_X, y: NURTURE_ROW_Y[1], phase: 'down', pick: 0 } }]);
   assert.equal(world.vars.coreE, e0 + 1);
   assert.equal(world.vars.panel, 'fate');
+  assert.equal(copperOf(world), 1000 - DAN_COST[0] - DAN_COST[1]);
 });
 
 test('四个入口互斥切换，再点同一入口关闭', () => {
@@ -1167,6 +1171,7 @@ test('底栏五项原位，金丹为占位，本命打开合并页', () => {
 
 test('养剑面板含升级与洗练子页，炼剑升级仍可用', () => {
   const world = boot();
+  world.vars.copper = 1000;
   const pw = Number(world.vars.pw);
   const reach = Number(world.vars.range ?? CFG.range0);
   world.step([{ name: 'pointer', data: { x: TAB_XS[0], y: 532, phase: 'down', pick: 0 } }]);
@@ -1380,6 +1385,7 @@ test('法相缩小完成后再渐入，稳定半透明，退出淡出', () => {
 
 test('养剑全屏为黑白分栏：banner、横剑与漂浮剑丸、假金币，且不挡底栏', () => {
   const world = boot();
+  world.vars.copper = 500;
   world.step([{ name: 'pointer', data: { x: TAB_XS[0], y: 532, phase: 'down', pick: 0 } }]);
   assert.equal(world.vars.panel, 'nurture');
   const items = scene(world);
@@ -1389,7 +1395,7 @@ test('养剑全屏为黑白分栏：banner、横剑与漂浮剑丸、假金币�
   assert.ok(Math.abs(Number(stage.h) - 112) < 0.1);
   assert.ok(items.some((it) => it.kind === 'sprite' && (it as { asset?: string }).asset === 'sword-nurture'));
   assert.ok(items.some((it) => it.kind === 'sprite' && (it as { asset?: string }).asset === 'rack-nurture'));
-  assert.ok(items.some((it) => it.kind === 'text' && (it as { text?: string }).text === '养剑' && Number((it as { y?: number }).y) === 24));
+  assert.ok(items.some((it) => it.kind === 'text' && (it as { text?: string }).text === '养剑' && Number((it as { y?: number }).y) === NURTURE_TITLE_Y));
   const close = items.find((it) => it.kind === 'text' && (it as { text?: string }).text === '×') as { x?: number; y?: number };
   assert.ok(close);
   assert.equal(Number(close.x), 300);
@@ -1399,7 +1405,22 @@ test('养剑全屏为黑白分栏：banner、横剑与漂浮剑丸、假金币�
   const gold = items.find((it) => it.kind === 'sprite' && (it as { asset?: string }).asset === 'icon-gold' && Number((it as { y?: number }).y) === NURTURE_GOLD_Y) as { x?: number; y?: number };
   assert.ok(gold);
   assert.ok(Number(gold.y) <= 36);
-  assert.ok(items.some((it) => it.kind === 'text' && (it as { text?: string }).text === String(NURTURE_GOLD_FAKE) && Number((it as { y?: number }).y) === NURTURE_GOLD_Y));
+  assert.ok(items.some((it) => it.kind === 'text' && (it as { text?: string }).text === String(copperOf(world)) && Number((it as { x?: number }).x) === CURRENCY_COPPER_VALUE_X && Number((it as { y?: number }).y) === NURTURE_GOLD_Y));
+  assert.ok(items.some((it) => it.kind === 'text' && (it as { text?: string }).text === '灵' && Number((it as { y?: number }).y) === NURTURE_GOLD_Y));
+  assert.ok(items.some((it) => it.kind === 'text' && (it as { text?: string }).text === String(spiritOf(world)) && Number((it as { x?: number }).x) === CURRENCY_SPIRIT_VALUE_X && Number((it as { y?: number }).y) === NURTURE_GOLD_Y));
+  assert.ok(items.some((it) => it.kind === 'text' && (it as { text?: string }).text === '铜钱' && Number((it as { y?: number }).y) === NURTURE_GOLD_Y));
+  assert.ok(items.some((it) => it.kind === 'text' && (it as { text?: string }).text === '灵石' && Number((it as { y?: number }).y) === NURTURE_GOLD_Y));
+  assert.ok(NURTURE_TITLE_Y - 10 > NURTURE_GOLD_Y + CURRENCY_BAR_H / 2);
+  // 双货币条：底条水平居中于 CFG.w/2，且收拢包住两枚货币（不再从左边铺满）
+  const bar = items.find((it) => it.kind === 'rect' && Number((it as { layer?: number }).layer) === 33 && Number((it as { y?: number }).y) === NURTURE_GOLD_Y && (it as { fill?: string }).fill === '#080808') as { x?: number; w?: number };
+  assert.ok(bar, 'currency bar');
+  assert.equal(Number(bar.x), CFG.w / 2);
+  assert.equal(Number(bar.w), CURRENCY_BAR_W);
+  assert.ok(CURRENCY_BAR_LEFT > 6 && CURRENCY_BAR_RIGHT < 300 - 13, 'bar clear of left edge and × button');
+  const contentL = CURRENCY_COPPER_ICON_X - CURRENCY_ICON / 2;
+  const contentR = CURRENCY_SPIRIT_VALUE_X + 7;
+  assert.ok(contentL > CURRENCY_BAR_LEFT && contentR < CURRENCY_BAR_RIGHT);
+  assert.ok(Math.abs((contentL + contentR) / 2 - CFG.w / 2) <= 1.5, 'currency cluster centered');
   const pw0 = (Number(world.vars.pw) / 10).toFixed(1);
   const reach0 = String(world.vars.range ?? CFG.range0);
   const press0 = String(world.vars.press ?? 1);
@@ -1498,7 +1519,7 @@ test('养剑全屏为黑白分栏：banner、横剑与漂浮剑丸、假金币�
   }
   assert.ok(after.every((it) => {
     const text = String((it as { text?: string }).text || '');
-    if (text !== '洗剑灵水' && text !== String(NURTURE_GOLD_FAKE) && text !== '洗练') return true;
+    if (text !== '洗剑灵水' && text !== String(copperOf(world)) && text !== String(spiritOf(world)) && text !== '灵' && text !== '洗练') return true;
     return Number((it as { y?: number }).y) < NURTURE_MOD_BOTTOM || text === '洗练';
   }));
   world.step([{ name: 'pointer', data: { x: 300, y: 24, phase: 'down', pick: 0 } }]);
@@ -1545,12 +1566,13 @@ test('金丹本命上半只显示修为，升级列表不再有修为行', () =>
 
 test('金丹本命等面板与底栏均为水墨黑白，默认等级 Lv.01', () => {
   const world = boot();
+  world.vars.copper = 500;
   const tab = scene(world).find((it) => it.kind === 'sprite' && (it as { asset?: string }).asset === 'icon-tab-nurture');
   assert.ok(tab);
   world.step([{ name: 'pointer', data: { x: TAB_XS[2], y: 532, phase: 'down', pick: 0 } }]);
   assert.equal(world.vars.panel, 'fate');
   assert.equal(world.vars.danTab, 'upgrade');
-  const coreTitle = scene(world).find((it) => it.kind === 'text' && (it as { text?: string }).text === TAB_FATE_NAME && Number((it as { y?: number }).y) === 24) as { fill?: string };
+  const coreTitle = scene(world).find((it) => it.kind === 'text' && (it as { text?: string }).text === TAB_FATE_NAME && Number((it as { y?: number }).y) === NURTURE_TITLE_Y) as { fill?: string };
   assert.equal(coreTitle?.fill, INK_TEXT);
   const dockName = scene(world).find((it) => it.kind === 'text' && (it as { text?: string }).text === TAB_FATE_NAME && Number((it as { y?: number }).y) >= 548 && Number((it as { y?: number }).y) <= 552) as { x?: number };
   assert.equal(Number(dockName?.x), TAB_XS[2]);
@@ -1571,7 +1593,7 @@ test('金丹本命等面板与底栏均为水墨黑白，默认等级 Lv.01', ()
   world.step([{ name: 'pointer', data: { x: NURTURE_TAB_RIGHT_X, y: NURTURE_TAB_Y, phase: 'down', pick: 0 } }]);
   assert.equal(world.vars.panel, 'fate');
   assert.equal(world.vars.danTab, 'fate');
-  const fateTitle = scene(world).find((it) => it.kind === 'text' && (it as { text?: string }).text === TAB_FATE_NAME && Number((it as { y?: number }).y) === 24) as { fill?: string };
+  const fateTitle = scene(world).find((it) => it.kind === 'text' && (it as { text?: string }).text === TAB_FATE_NAME && Number((it as { y?: number }).y) === NURTURE_TITLE_Y) as { fill?: string };
   assert.equal(fateTitle?.fill, INK_TEXT);
   assert.ok(scene(world).some((it) => it.kind === 'text' && String((it as { text?: string }).text).includes('可分配')));
   assert.ok(!scene(world).some((it) => it.kind === 'text' && (it as { text?: string }).text === '脉动范围'));
@@ -1589,4 +1611,52 @@ test('金丹本命等面板与底栏均为水墨黑白，默认等级 Lv.01', ()
   assert.equal(world.vars.panel, '');
   const trib = scene(world).find((it) => it.kind === 'text' && (it as { text?: string }).text === '渡劫') as { fill?: string };
   assert.ok(!trib || trib.fill === INK_TEXT);
+});
+
+
+test('currencyKindForLv：未满 100 铜钱，满 100 起灵石', () => {
+  assert.equal(currencyKindForLv(0), 'copper');
+  assert.equal(currencyKindForLv(99), 'copper');
+  assert.equal(currencyKindForLv(CURRENCY_SPIRIT_FROM_LV), 'spirit');
+  assert.equal(currencyKindForLv(150), 'spirit');
+});
+
+test('trySpend：铜钱不足失败且不扣；够则扣；高等级改扣灵石', () => {
+  const world = boot();
+  assert.equal(copperOf(world), 0);
+  assert.equal(spiritOf(world), 0);
+  assert.equal(trySpend(world, 0, 100), false);
+  assert.equal(copperOf(world), 0);
+  world.vars.copper = 150;
+  assert.equal(trySpend(world, 0, 100), true);
+  assert.equal(copperOf(world), 50);
+  world.vars.spiritStone = 3;
+  assert.equal(trySpend(world, CURRENCY_SPIRIT_FROM_LV, 2), true);
+  assert.equal(spiritOf(world), 1);
+  assert.equal(copperOf(world), 50);
+  assert.equal(trySpend(world, CURRENCY_SPIRIT_FROM_LV, 5), false);
+  assert.equal(spiritOf(world), 1);
+});
+
+test('没钱点升级不升；有钱才升', () => {
+  const world = boot();
+  const pw = Number(world.vars.pw);
+  world.step([{ name: 'pointer', data: { x: TAB_XS[0], y: 532, phase: 'down', pick: 0 } }]);
+  world.step([{ name: 'pointer', data: { x: NURTURE_BTN_X, y: NURTURE_ROW_Y[0], phase: 'down', pick: 0 } }]);
+  assert.equal(Number(world.vars.pw), pw);
+  world.vars.copper = NURTURE_COST[0];
+  world.step([{ name: 'pointer', data: { x: NURTURE_BTN_X, y: NURTURE_ROW_Y[0], phase: 'down', pick: 0 } }]);
+  assert.equal(Number(world.vars.pw), pw + 10);
+  assert.equal(copperOf(world), 0);
+});
+
+test('旧档缺铜钱灵石字段按 0；击杀小怪加铜钱常量', () => {
+  const world = boot();
+  assert.equal(copperOf(world), 0);
+  assert.equal(spiritOf(world), 0);
+  addCopper(world, FOE_COPPER);
+  addSpirit(world, BOSS_SPIRIT);
+  addCopper(world, BOSS_COPPER);
+  assert.equal(copperOf(world), FOE_COPPER + BOSS_COPPER);
+  assert.equal(spiritOf(world), BOSS_SPIRIT);
 });
